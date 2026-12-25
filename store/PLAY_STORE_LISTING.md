@@ -1,6 +1,6 @@
 # Google Play listing kit — Pocket Dramatizer
 
-Copy and paste the text below into Google Play Console. Replace every `[bracketed]` placeholder before you submit.
+Copy and paste the text below into Google Play Console. Review the answers and change any choice that does not match your plans.
 
 ## App identity
 
@@ -125,8 +125,8 @@ This app collects and shares **no** data. Suggested answers:
 ### Privacy policy
 
 - Add a public URL for the privacy policy. The text is in `PRIVACY.md`.
-- After the GitHub repository is public, a simple option is the GitHub file URL: `https://github.com/Creamcaramel12/pocket-dramatizer/blob/main/PRIVACY.md`
-- Before you submit, fill in the contact email placeholder in `PRIVACY.md`. A GitHub Pages copy or a page on your own site also works; paste whichever public URL you control.
+- The GitHub repository is public, so use the GitHub file URL: `https://github.com/Creamcaramel12/pocket-dramatizer/blob/main/PRIVACY.md`
+- The contact method in `PRIVACY.md` is the public GitHub issues page: `https://github.com/Creamcaramel12/pocket-dramatizer/issues`. Edit it first if you prefer a support email address. A GitHub Pages copy or a page on your own site also works; paste whichever public URL you control.
 
 ### Government apps, financial features, health
 
@@ -144,7 +144,7 @@ This app collects and shares **no** data. Suggested answers:
 First release of Pocket Dramatizer. Ten motion-activated cinematic sound effects: sword, record scratch, orchestral hit, bass boom, punch, whoosh, glass shatter, door slam, thunderclap, and explosion. Tap any cue to test it. Works offline. No ads, no account, no tracking.
 ```
 
-- **Countries and regions:** Choose the countries where you want the app available. If you want it in Lithuania as well as everywhere else, select all countries or add Lithuania in the country list. (The app text is English only.)
+- **Countries and regions:** Choose the countries where you want the app available, or select all countries. The app text is English only.
 - **Testing track:** Start with **Internal testing** to install the bundle on your own phone, then move to Closed testing or Production when you are ready.
 
 ## Upload steps

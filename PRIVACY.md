@@ -41,6 +41,6 @@ If a future version of the app changes how it handles data, this policy will be 
 
 ## Contact
 
-Questions about this policy? Contact the developer at: **[add your support email here]**
+Questions about this policy? Open an issue on the public GitHub repository: <https://github.com/Creamcaramel12/pocket-dramatizer/issues>.
 
 For Google Play, also publish this policy at a public web address and paste that address into the Play Console privacy policy field.
