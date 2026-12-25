@@ -38,10 +38,10 @@ jobs:
             tr -d '[:space:]' < "$f"
           done > /tmp/source.b64
           echo "9fa36941a91bb83a8ceeef137958edd88204998509c0968aeaf3d445dcfbd747  /tmp/source.b64" | sha256sum -c -
-          base64 -d /tmp/source.b64 > /tmp/source.tar.gz
-          echo "2d47a7aa7b844b2c0aefe248c3298ea07473c7dc9af0b0cd13c03bbde8217dad  /tmp/source.tar.gz" | sha256sum -c -
+          base64 -d /tmp/source.b64 > /tmp/source.tar.xz
+          echo "f10d23c4c66daf0f3bf8b43d44f9d7cf6ef1b70d55c6d1bda518e61e36f8dead  /tmp/source.tar.xz" | sha256sum -c -
           mkdir -p /tmp/source
-          tar -xzf /tmp/source.tar.gz -C /tmp/source
+          tar -xJf /tmp/source.tar.xz -C /tmp/source
           cp -a /tmp/source/. .
           rm -rf source-bootstrap .github/workflows/bootstrap-source.yml
           git config user.name 'github-actions[bot]'
