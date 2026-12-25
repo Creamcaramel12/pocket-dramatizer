@@ -45,9 +45,9 @@ jobs:
           mkdir -p /tmp/source
           tar -xzf /tmp/source.tar.gz -C /tmp/source
           cp -a /tmp/source/. .
-          rm -rf source-bootstrap .github/workflows/bootstrap-source.yml
+          rm -rf source-bootstrap .github/workflows/add-assets.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m "Add Pocket Dramatizer source, tests, docs, and workflows"
+          git commit -m "Add Pocket Dramatizer source, tests, docs, and scripts"
           git push origin HEAD:main
