@@ -1,0 +1,42 @@
+name: Bootstrap source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_part() {
+            local file="$1" expected="$2" actual
+            actual="$(tr -d '[:space:]' < "$file" | sha256sum | cut -d' ' -f1)"
+            if [ "$actual" != "$expected" ]; then
+              echo "Checksum mismatch for $file: $actual"
+              exit 1
+            fi
+          }
+          check_part source-bootstrap/part-00.txt f3777aea6baf327e0bbbdeb943a88f8d47ca8b363d6c22fab032f4826e7fa764
+          check_part source-bootstrap/part-01.txt 5432d8a9e7f262713c2bf8ccac11de6732b0c85e5ba67f9379c33ec1db861509
+          check_part source-bootstrap/part-02.txt 0afe9b430290a353942ac52ea7651f5cfa873d67523a954df16ea03ba08e1d60
+          check_part source-bootstrap/part-03.txt 70c0ffbb4d5ec9eccf79be29043f851bf01e1c2798661ed7396429c11ce1a633
+          check_part source-bootstrap/part-04.txt 77240b863400ebba5578eeb9380afca55936f68172891b59cb8d97ee2e366e44
+          for f in source-bootstrap/part-00.txt source-bootstrap/part-01.txt source-bootstrap/part-02.txt source-bootstrap/part-03.txt source-bootstrap/part-04.txt; do
+            tr -d '[:space:]' < "$f"
+          done > /tmp/source.b64
+          echo "9fa36941a91bb83a8ceeef137958edd88204998509c0968aeaf3d445dcfbd747  /tmp/source.b64" | sha256sum -c -
+          base64 -d /tmp/source.b64 > /tmp/source.tar.gz
+          echo "2d47a7aa7b844b2c0aefe248c3298ea07473c7dc9af0b0cd13c03bbde8217dad  /tmp/source.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/source
+          tar -xzf /tmp/source.tar.gz -C /tmp/source
+          cp -a /tmp/source/. .
+          rm -rf source-bootstrap .github/workflows/bootstrap-source.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "Add Pocket Dramatizer source, tests, docs, and workflows"
+          git push origin HEAD:main
