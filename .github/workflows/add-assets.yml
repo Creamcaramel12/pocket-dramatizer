@@ -1,0 +1,85 @@
+name: Add app and store assets
+
+# Run this once from the Actions tab (or by workflow_dispatch) to add the
+# generated sounds, app icons, and Play Store artwork to the repository.
+# The binary files are built here so the source repository stays small.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download the generated sound effects and icon source
+        run: |
+          set -euo pipefail
+          mkdir -p assets/sounds assets/brand store/screenshots /tmp/pd-icon
+          curl -fsSL -o assets/sounds/sword_unsheathe.mp3 'https://www.codebuff.com/api/v1/generated-sound/6e9d3292-3a94-4ee8-894b-0ac8ac387ba2.mp3'
+          curl -fsSL -o assets/sounds/record_scratch.mp3 'https://www.codebuff.com/api/v1/generated-sound/7fb12173-036e-4cee-aa91-e51785ef315f.mp3'
+          curl -fsSL -o assets/sounds/orchestral_hit.mp3 'https://www.codebuff.com/api/v1/generated-sound/18c0806a-ad1b-4316-9e05-86698f3c370f.mp3'
+          curl -fsSL -o assets/sounds/bass_boom.mp3 'https://www.codebuff.com/api/v1/generated-sound/2dd0d28d-e64e-4155-bf21-86a976a00368.mp3'
+          curl -fsSL -o assets/sounds/punch_impact.mp3 'https://www.codebuff.com/api/v1/generated-sound/48148e74-c56f-475b-8f67-147c1533119f.mp3'
+          curl -fsSL -o assets/sounds/whoosh_fast.mp3 'https://www.codebuff.com/api/v1/generated-sound/1bc8cb24-ef67-4bab-80c6-1664c33a2362.mp3'
+          curl -fsSL -o assets/sounds/glass_shatter.mp3 'https://www.codebuff.com/api/v1/generated-sound/ff3495b2-a977-4062-b47b-45bbf82290f0.mp3'
+          curl -fsSL -o assets/sounds/thunderclap.mp3 'https://www.codebuff.com/api/v1/generated-sound/34be2408-c217-4699-9f68-554e61dc7d15.mp3'
+          curl -fsSL -o assets/sounds/door_slam.mp3 'https://www.codebuff.com/api/v1/generated-sound/810566c6-8720-45bd-b66d-f9fb8dc3420a.mp3'
+          curl -fsSL -o assets/sounds/explosion.mp3 'https://www.codebuff.com/api/v1/generated-sound/76eecd64-5499-4f07-88fd-7fa29dafd239.mp3'
+          curl -fsSL -o /tmp/pd-icon/source.jpg 'https://www.codebuff.com/api/v1/generate-image/20377212-6b48-4df4-83f5-c77b028d25e6.jpg'
+
+      - name: Install Python, Node, and browser tools
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pillow
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Build app icons, splash mark, and favicon
+        run: python3 scripts/make-icons.py /tmp/pd-icon/source.jpg
+
+      - name: Export the app for screenshots and capture them
+        run: |
+          set -euo pipefail
+          EXPO_NO_TELEMETRY=1 npx expo export --platform web --output-dir dist
+          python3 -m http.server 3000 --bind 127.0.0.1 --directory dist > /tmp/static-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/ > /dev/null; then break; fi
+            sleep 0.5
+          done
+          node scripts/capture-store-screenshots.mjs
+
+      - name: Build the Play icon, feature graphic, and final screenshot sizes
+        run: python3 scripts/make-store-art.py
+
+      - name: Commit the generated assets
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets store package-lock.json
+          if git diff --cached --quiet; then
+            echo 'No asset changes to commit.'
+          else
+            git commit -m 'Add app sounds, icons, and Play Store artwork'
+            git push
+          fi
